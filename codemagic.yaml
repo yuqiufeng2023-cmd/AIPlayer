@@ -10,6 +10,10 @@ workflows:
       - name: Prepare project
         script: |
           set -e
+          if ! xcrun -sdk iphoneos metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun -sdk iphoneos metal --version
           unzip -q AIPlayer-Build3.zip
           command -v xcodegen >/dev/null || brew install xcodegen
           cd AIPlayer
@@ -27,4 +31,6 @@ workflows:
     artifacts:
       - AIPlayer/AIPlayer-unsigned.ipa
       - AIPlayer/build.log
+
+
 
