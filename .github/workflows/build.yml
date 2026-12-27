@@ -1,0 +1,31 @@
+name: Build 3 iOS
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q AIPlayer-Build3.zip
+      - run: brew install xcodegen
+      - name: Build unsigned application
+        working-directory: AIPlayer
+        run: |
+          set -o pipefail
+          xcodegen generate
+          pod install --repo-update
+          xcodebuild -workspace AIPlayer.xcworkspace -scheme AIPlayer -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tee build.log
+          mkdir -p Payload
+          cp -R build/Build/Products/Debug-iphoneos/AIPlayer.app Payload/
+          zip -qry AIPlayer-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: AIPlayer/build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIPlayer-unsigned
+          path: AIPlayer/AIPlayer-unsigned.ipa
