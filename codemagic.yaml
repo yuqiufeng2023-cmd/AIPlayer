@@ -15,6 +15,7 @@ workflows:
           cd AIPlayer
           xcodegen generate
           pod install --repo-update
+          /usr/bin/sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 8.4;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' Pods/Pods.xcodeproj/project.pbxproj
       - name: Build unsigned IPA
         script: |
           set -eo pipefail
@@ -26,3 +27,4 @@ workflows:
     artifacts:
       - AIPlayer/AIPlayer-unsigned.ipa
       - AIPlayer/build.log
+
