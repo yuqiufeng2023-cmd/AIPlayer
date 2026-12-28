@@ -15,6 +15,11 @@ workflows:
             xcodebuild -downloadComponent MetalToolchain > "$asset_log"
             cat "$asset_log"
           fi
+          for attempt in {1..15}; do
+            xcrun --kill-cache
+            xcrun -sdk iphoneos metal --version && break
+            sleep 2
+          done
           xcrun -sdk iphoneos metal --version
           unzip -oq AIPlayer-Build5.zip
           if [ -d AIPlayer ]; then cd AIPlayer; fi
@@ -30,6 +35,8 @@ workflows:
           mkdir -p Payload
           cp -R build/Build/Products/Debug-iphoneos/AIPlayer.app Payload/
           zip -qry AIPlayer-unsigned.ipa Payload
+          zip -q -0 AIPlayer-download.zip AIPlayer-unsigned.ipa
     artifacts:
       - "**/AIPlayer-unsigned.ipa"
       - "**/build.log"
+      - "**/AIPlayer-download.zip"
