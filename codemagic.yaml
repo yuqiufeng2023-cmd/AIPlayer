@@ -28,7 +28,7 @@ workflows:
             fi
           fi
           xcrun -sdk iphoneos metal --version
-          unzip -q AIPlayer-Build3.zip
+          unzip -q AIPlayer-Build4.zip
           command -v xcodegen >/dev/null || brew install xcodegen
           cd AIPlayer
           xcodegen generate
@@ -45,6 +45,14 @@ workflows:
     artifacts:
       - AIPlayer/AIPlayer-unsigned.ipa
       - AIPlayer/build.log
+
+
+
+
+
+
+
+
 
 
 
