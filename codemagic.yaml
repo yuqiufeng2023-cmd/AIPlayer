@@ -24,6 +24,8 @@ workflows:
           unzip -oq AIPlayer-Build5.zip
           if [ -d AIPlayer ]; then cd AIPlayer; fi
           command -v xcodegen >/dev/null || brew install xcodegen
+          xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library Sources/VideoFiles.swift scripts/VideoFileSmoke.swift -o /tmp/aiplayer-video-smoke
+          /tmp/aiplayer-video-smoke Resources/PlaybackTest.mp4
           xcodegen generate
           pod install --repo-update
           /usr/bin/sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 8.4;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' Pods/Pods.xcodeproj/project.pbxproj
@@ -34,9 +36,13 @@ workflows:
           xcodebuild -workspace AIPlayer.xcworkspace -scheme AIPlayer -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tee build.log
           mkdir -p Payload
           cp -R build/Build/Products/Debug-iphoneos/AIPlayer.app Payload/
+          /usr/libexec/PlistBuddy -c "Print CFBundleVersion" Payload/AIPlayer.app/Info.plist | grep -x 11
+          /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Payload/AIPlayer.app/Info.plist | grep -x 0.1.1
+          test -f Payload/AIPlayer.app/PlaybackTest.mp4
           zip -qry AIPlayer-unsigned.ipa Payload
-          zip -q -0 AIPlayer-download.zip AIPlayer-unsigned.ipa
+          zip -q -0 AIPlayer-Build11.zip AIPlayer-unsigned.ipa
     artifacts:
       - "**/AIPlayer-unsigned.ipa"
       - "**/build.log"
-      - "**/AIPlayer-download.zip"
+      - "**/AIPlayer-Build11.zip"
+
